@@ -1,46 +1,63 @@
 (function () {
-function renderAuthUI() {
-const auth = document.getElementById('auth-container');
-if (!auth) return; // header not on this page
 
+async function renderAuthUI() {
+    const auth = document.getElementById('auth-container');
+    if (!auth) return;
 
-const isLoggedIn = localStorage.getItem('loggedIn') === 'true';
-const profileImage = localStorage.getItem('profileImage') || 'avatar1.jpeg';
+    // 🔥 ALWAYS RESET HEADER FIRST (prevents duplicates)
+    auth.innerHTML = '';
 
+    try {
+        const res = await fetch('../../backend/whoami.php', {
+            credentials: 'include'
+        });
+        const data = await res.json();
 
-if (!isLoggedIn) {
-auth.innerHTML = `
-<a href="user.html" class="auth-button" id="signup-button">Sign Up</a>
-<a href="login.html" class="auth-button" id="login-button">Log In</a>
-<img id="profile-pic" class="login-icon" style="display:none" />`;
-return;
+        // ❌ NOT LOGGED IN → show auth links only
+        if (!data.loggedIn) {
+            auth.innerHTML = `
+                <a href="user.html" class="auth-button">Sign Up</a>
+                <a href="login.html" class="auth-button">Log In</a>
+            `;
+            return;
+        }
+
+        // ✅ LOGGED IN → show profile icon only
+        const img = document.createElement('img');
+        img.id = 'profile-pic';
+        img.className = 'login-icon';
+        img.alt = 'Profil utilisateur';
+        img.src = 'avatar1.png';
+        img.style.cursor = 'pointer';
+
+        // ✅ ABSOLUTE PATH (FIXES REDIRECT ISSUE)
+        img.addEventListener('click', () => {
+            window.location.href = '/frontend/HTML/profile.html';
+        });
+
+        auth.appendChild(img);
+
+    } catch (e) {
+        console.error('Auth check failed', e);
+    }
 }
 
+// 🔐 REAL logout (server-side session destroy)
+window.logout = async function () {
+    try {
+        await fetch('../../backend/logout.php', {
+            method: 'POST',
+            credentials: 'include'
+        });
+    } catch (e) {
+        console.error('Logout failed', e);
+    }
 
-auth.innerHTML = '';
-const img = document.createElement('img');
-img.id = 'profile-pic';
-img.className = 'login-icon';
-img.alt = 'Profil utilisateur';
-img.src = profileImage;
-img.style.cursor = 'pointer';
-img.addEventListener('click', () => {
-window.location.href = 'profile.html';
-});
-auth.appendChild(img);
-}
-
-
-// Lightweight global logout helper
-window.logout = function () {
-localStorage.removeItem('loggedIn');
-localStorage.removeItem('profileImage');
-localStorage.removeItem('email');
-localStorage.removeItem('username');
-localStorage.removeItem('loginProvider');
-window.location.href = 'home.html';
+    // Redirect after logout
+    window.location.href = '/frontend/HTML/home.html';
 };
 
-
+// Run once DOM is ready
 document.addEventListener('DOMContentLoaded', renderAuthUI);
+
 })();

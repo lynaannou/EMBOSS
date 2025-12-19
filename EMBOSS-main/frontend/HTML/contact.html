@@ -198,6 +198,32 @@
   // runs on DOMContentLoaded inside roles.js automatically;
   // importing once per page is enough.
 </script>
+<div id="cookie-banner" style="
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1e1e1e;
+  color: #fff;
+  padding: 15px;
+  font-size: 14px;
+  display: none;
+  z-index: 9999;
+">
+  <span>
+    This website uses cookies that are strictly necessary for authentication and security.
+    By continuing to browse, you acknowledge their use.
+    <a href="privacy.html" style="color:#4da3ff;">Learn more</a>
+  </span>
+  <button id="cookie-accept" style="
+    margin-left: 15px;
+    padding: 6px 12px;
+    cursor: pointer;
+  ">
+    OK
+  </button>
+</div>
+<script src="../JS_Files/cookies.js"></script>
 
 </body>
 </html>
